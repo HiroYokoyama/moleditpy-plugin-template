@@ -12,7 +12,7 @@ import logging
 import os
 
 PLUGIN_NAME = "My Single File Plugin"
-PLUGIN_VERSION = "0.2.0"
+PLUGIN_VERSION = "0.0.0"  # placeholder: set your first release (e.g. 0.1.0)
 PLUGIN_AUTHOR = "Your Name"
 PLUGIN_DESCRIPTION = "One sentence describing what the plugin does."
 PLUGIN_CATEGORY = "Utility"
