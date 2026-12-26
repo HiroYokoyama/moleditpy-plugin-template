@@ -8,8 +8,8 @@ check against the host, and a tag-driven release workflow.
 
 Click **Use this template** on GitHub, then work through the checklist below.
 
-> **Read the [Plugin Development Manual (V4)](https://github.com/HiroYokoyama/python_molecular_editor/blob/main/docs/PLUGIN_DEVELOPMENT_MANUAL_V4.md) first**
-> ([rendered version](https://hiroyokoyama.github.io/python_molecular_editor/docs/PLUGIN_DEVELOPMENT_MANUAL_V4.html)).
+> **Read the [Plugin Development Manual (V5)](https://github.com/HiroYokoyama/python_molecular_editor/blob/main/docs/PLUGIN_DEVELOPMENT_MANUAL_V5.md) first**
+> ([rendered version](https://hiroyokoyama.github.io/python_molecular_editor/docs/PLUGIN_DEVELOPMENT_MANUAL_V5.html)).
 > It is the reference for the whole `PluginContext` API — every menu, export,
 > analysis, file-opener and 3D-style hook, session persistence, and the thread
 > rules. This template only demonstrates a small slice of it, and it cannot tell
@@ -57,7 +57,7 @@ can install. The rest of this README covers those.
 | `tests/test_plugin.py` | Metadata + registration tests (keep these — they catch the usual mistakes) |
 | `tests/test_dialog.py` | Real-PySide6 dialog tests, offscreen |
 | `tests/test_api.py` + `plugin_api_checker.py` | Fails if you touch a host attribute that does not exist |
-| `.github/workflows/test.yml` | CI on Linux + Windows, Python 3.11 and 3.13 |
+| `.github/workflows/test.yml` | CI on Linux + Windows, Python 3.11 and 3.13; manual dispatch only until you enable its triggers |
 | `.github/workflows/release.yml` | `v*.*.*` tag → zip → GitHub release |
 | `.moleditpy-api-allowlist` | Escape hatch for host attributes the checker cannot see |
 | `my_single_file_plugin.py` | The same plugin as a single file, at the root where that shape belongs |
@@ -69,19 +69,20 @@ This template is a **package** (`my_plugin/` with an `__init__.py`), which is wh
 you want once a plugin outgrows one screen of code: separate modules, importable
 helpers, and tests that mirror them.
 
-A **single `.py` file** is equally valid and is what most plugins in the registry
-are — MoleditPy loads a lone script dropped into the plugins directory exactly as
+A **single `.py` file** is equally valid and is common in the registry
+— MoleditPy loads a lone script dropped into the plugins directory exactly as
 it loads a package folder. Choose it for a one-action tool with no helper modules.
 
 **`my_single_file_plugin.py` at the root is a complete working one** — that is
 where the shape belongs, since the release workflow attaches the script itself.
 To use it: rename it, copy `examples/single_file/release.yml` and `test.yml` over
-the ones in `.github/workflows/` (see
+the ones in `.github/workflows/`, and `release-config.json` over
+`scripts/release-config.json` (see
 [the notes there](examples/single_file/README.md)), then delete `my_plugin/` and
 `examples/`.
 
 The example is covered by this repository's own tests, so it stays working.
-63 of the registry's 83 entries are single files today, including
+Many registry entries are single files, including
 [`3d_molecule_on_2d`](https://github.com/HiroYokoyama/moleditpy_3d-molecule-on-2d),
 whose release workflow the example's is modelled on.
 
@@ -91,21 +92,16 @@ through the save/load handlers; and keep the Qt import inside the function that
 builds the dialog, so importing the module never needs a GUI toolkit.
 
 <details>
-<summary>The workflow change, if you would rather edit yours by hand</summary>
+<summary>The changes, if you would rather edit yours by hand</summary>
 
-   ```yaml
-   - name: Create GitHub Release
-     env:
-       GH_TOKEN: ${{ github.token }}
-     run: |
-       gh release create "v$VERSION" \
-         --title "My Plugin $VERSION" \
-         --generate-notes \
-         "my_plugin.py"
-   ```
+In `scripts/release-config.json`, set `source` to your script, list it and the
+licence files under `assets`, and remove `package`, `archive`, `include` and
+`exclude` (`examples/single_file/release-config.json` is the result). The release
+workflow reads that file through `scripts/release_common.py`; only the asset name
+in its final message needs changing.
 
-   In `.github/workflows/test.yml`, change `--cov=my_plugin` to
-   `--cov=my_plugin.py`.
+In `.github/workflows/test.yml`, change `--cov=my_plugin` to
+`--cov=my_plugin.py`.
 
 </details>
 
@@ -133,7 +129,7 @@ the metadata constants are read the same way (for a zip, from the package's
    If you want the automatic Plugins entry instead, name it `run()` and drop the
    `add_menu_action()` call.
 4. **Write your plugin** against the
-   [Plugin Development Manual](https://github.com/HiroYokoyama/python_molecular_editor/blob/main/docs/PLUGIN_DEVELOPMENT_MANUAL_V4.md),
+   [Plugin Development Manual](https://github.com/HiroYokoyama/python_molecular_editor/blob/main/docs/PLUGIN_DEVELOPMENT_MANUAL_V5.md),
    keeping `PLUGIN_DEPENDENCIES` to packages the host does *not* already ship
    (PySide6, rdkit and numpy are the host's), and putting anything behind a
    guarded import in `PLUGIN_OPTIONAL_DEPENDENCIES` instead. Move anything slow off the UI thread
@@ -158,11 +154,11 @@ python -m pytest tests/ -v
 To make the API check actually run, clone the main app next to your repo:
 
 ```bash
-git clone --depth 1 --branch "${MOLEDITPY_REF:-migrate/pyside6-without-openbabel}" https://github.com/HiroYokoyama/python_molecular_editor.git ..
+git clone --depth 1 https://github.com/HiroYokoyama/python_molecular_editor.git ../python_molecular_editor
 ```
 
-Without it that test **skips** rather than fails, which is easy to miss — CI
-clones it for you.
+Without it that test **skips** rather than fails, which is easy to miss. The CI
+workflow clones it for you when it runs.
 
 ## Releasing
 
