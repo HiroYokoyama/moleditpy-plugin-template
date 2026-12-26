@@ -1,6 +1,6 @@
 # Single-file plugin
 
-Most plugins in the registry are a single `.py` file rather than a package.
+Many plugins in the registry are a single `.py` file rather than a package.
 This folder is a complete, working example of that shape, plus the workflow
 changes it needs.
 
